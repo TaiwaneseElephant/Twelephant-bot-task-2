@@ -100,6 +100,7 @@ def main() -> None:
     try:
         config = json.loads(pywikibot.Page(site, "User:Twelephant-bot/task/2/config.json").text)
         AUTHORITY_CONTROL_ID = config["authority control id"]
+        template = config["template"]
         module = config["module"]
         exclude_text = re.compile(config["exclude_text"])
         query_string = config["query string"]
@@ -125,6 +126,7 @@ def main() -> None:
             if t % 10 == 0:
                 try:
                     config = json.loads(pywikibot.Page(site, "User:Twelephant-bot/task/2/config.json").text)
+                    template = config["template"]
                     module = config["module"]
                     exclude_text = re.compile(config["exclude_text"])
                     summary = config["summary"]
