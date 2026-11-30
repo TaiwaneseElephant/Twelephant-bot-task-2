@@ -43,7 +43,7 @@ def save(site, page, func = lambda x:x, summary:str = "", max_retry_times:int = 
     return False
 
 def add_authority_control_template(text, sitenow, template, exclude_text) -> str:
-    if f"{{{{{template}}}}" in text or exclude_text in text:
+    if f"{{{{{template}}}}" in text or exclude_text.search(text):
         return text
     cats = textlib.getCategoryLinks(text, sitenow)
     text = textlib.removeCategoryLinks(text, sitenow)
@@ -101,7 +101,7 @@ def main() -> None:
         config = json.loads(pywikibot.Page(site, "User:Twelephant-bot/task/2/config.json").text)
         AUTHORITY_CONTROL_ID = config["authority control id"]
         module = config["module"]
-        exclude_text = config["exclude_text"]
+        exclude_text = re.compile(config["exclude_text"])
         query_string = config["query string"]
         query_limit = config["query limit"]
         summary = config["summary"]
@@ -126,7 +126,7 @@ def main() -> None:
                 try:
                     config = json.loads(pywikibot.Page(site, "User:Twelephant-bot/task/2/config.json").text)
                     module = config["module"]
-                    exclude_text = config["exclude_text"]
+                    exclude_text = re.compile(config["exclude_text"])
                     summary = config["summary"]
                     if not config["Enable"]:
                         print("Stop!", flush=True)
