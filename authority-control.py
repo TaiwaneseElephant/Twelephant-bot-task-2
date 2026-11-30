@@ -42,8 +42,8 @@ def save(site, page, func = lambda x:x, summary:str = "", max_retry_times:int = 
     print(f"The attempt to edit the page '{page.title()}' was stopped because of the error.", flush=True)
     return False
 
-def add_authority_control_template(text, sitenow, template) -> str:
-    if f"{{{{{template}}}}}" in text:
+def add_authority_control_template(text, sitenow, template, exclude_text) -> str:
+    if f"{{{{{template}}}}" in text or exclude_text in text:
         return text
     cats = textlib.getCategoryLinks(text, sitenow)
     text = textlib.removeCategoryLinks(text, sitenow)
@@ -100,8 +100,8 @@ def main() -> None:
     try:
         config = json.loads(pywikibot.Page(site, "User:Twelephant-bot/task/2/config.json").text)
         AUTHORITY_CONTROL_ID = config["authority control id"]
-        template = config["template"]
         module = config["module"]
+        exclude_text = config["exclude_text"]
         query_string = config["query string"]
         query_limit = config["query limit"]
         summary = config["summary"]
@@ -113,21 +113,20 @@ def main() -> None:
         return
     pages_need_authority_control_template = getSparqlQuery(AUTHORITY_CONTROL_ID, query_string, query_limit)
     print(len(pages_need_authority_control_template), flush=True)
-    templatepage = pywikibot.Page(site, template, ns=10)
     modulepage = pywikibot.Page(site, module, ns=828)
     t = 0
     for title in pages_need_authority_control_template:
         page = pywikibot.Page(site, title)
-        if page.isRedirectPage() or page.isDisambig() or any(tp in (templatepage, modulepage) for tp in page.itertemplates(namespaces=(10, 828))):
+        if page.isRedirectPage() or page.isDisambig() or modulepage in page.templates(namespaces=828):
             continue
-        success = save(site, page, add_authority_control_template, summary, sitenow = site, template = template)
+        success = save(site, page, add_authority_control_template, summary, sitenow = site, template = template, exclude_text = exclude_text)
         if success:
             t += 1
             if t % 10 == 0:
                 try:
                     config = json.loads(pywikibot.Page(site, "User:Twelephant-bot/task/2/config.json").text)
-                    template = config["template"]
                     module = config["module"]
+                    exclude_text = config["exclude_text"]
                     summary = config["summary"]
                     if not config["Enable"]:
                         print("Stop!", flush=True)
