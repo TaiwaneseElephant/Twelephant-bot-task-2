@@ -43,7 +43,7 @@ def save(site, page, func = lambda x:x, summary:str = "", max_retry_times:int = 
     return False
 
 def add_authority_control_template(text, sitenow, template, exclude_text) -> str:
-    if f"{{{{{template}}}}" in text or exclude_text.search(text):
+    if exclude_text.search(text):
         return text
     cats = textlib.getCategoryLinks(text, sitenow)
     text = textlib.removeCategoryLinks(text, sitenow)
